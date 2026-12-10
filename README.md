@@ -26,7 +26,7 @@
 ```
 请按照这个仓库的调优方法，在这台机器上部署并调优 basalt 推理服务：
 
-https://github.com/chenr5934-tech/Basalt-Qwen4-35b-A3B-optimize-4-8vram
+https://github.com/chenr5934-tech/Basalt-Qwen4-35b-A3B-optimize-for-8vram
 
 要求：
 1. 先 clone 这个仓库，读 README.md 和 BASALT-部署调优指令书.md
