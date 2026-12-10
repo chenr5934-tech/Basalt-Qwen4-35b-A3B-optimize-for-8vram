@@ -19,6 +19,31 @@
 
 ## 快速开始
 
+### 方式 A：让 AI agent 全自动搞定（推荐）
+
+把下面这段话直接发给你的 agent（Claude Code / Codex / Cursor / 任何能跑命令的 agent）：
+
+```
+请按照这个仓库的调优方法，在这台机器上部署并调优 basalt 推理服务：
+
+https://github.com/chenr5934-tech/Basalt-Qwen4-35b-A3B-optimize-4-8vram
+
+要求：
+1. 先 clone 这个仓库，读 README.md 和 BASALT-部署调优指令书.md
+2. 按指令书 §1 做前置检查，把显存/内存结果告诉我
+3. 按 §2 装引擎和 venv 依赖，§3 拉模型（33 GB，下载前确认磁盘空间）
+4. 按 §4 写配置，§5 写启动脚本，§6 写停止脚本
+5. 启动后按 §7 验证服务可用，并跑 6 个请求取 tg 中位数报告速度
+6. 如果启动日志出现 experts on SSD 非 0，按 §9 给我降级方案
+
+遇到指令书 §8 列出的失败模式，按表里的修法处理，不用问我。
+每一步完成后简报一次结果。
+```
+
+agent 会自己读指令书、改路径、装依赖、验证。**指令书是按 agent 可执行格式写的**，里面有完整的报错原文对照表。
+
+### 方式 B：手动
+
 1. 按 `BASALT-部署调优指令书.md` 的 §2 装引擎、§3 拉模型
 2. 改 `basalt_config.abliterated-256k.json` 里的 `expert-profile` 路径，指向你的引擎目录
 3. 改 `start.bat` 里的 `CUDA_LIB`，指向任意含 CUDA 运行时 DLL 的目录
