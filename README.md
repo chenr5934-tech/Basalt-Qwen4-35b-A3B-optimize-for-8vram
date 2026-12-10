@@ -1,4 +1,4 @@
-# Basalt × Qwen4-35B-A3B-abliterated 优化方案（4–8 GB 显存）
+# Basalt × Qwen4-35B-A3B-abliterated 优化方案（8 GB 显存）
 
 在 8 GB 显存 + 32 GB 内存的 50 系笔记本显卡上部署 33 GB 的 MoE 模型，
 256K 上下文，长答速度从约 43 t/s 提到 60–71 t/s（参考值，随配置浮动）。
