@@ -1,0 +1,38 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "models/Qwen4-35B-A3B-abliterated-NVFP4.basalt",
+      "alias": "qwen4-35b-a3b-abliterated",
+      "gpu": "0",
+      "kv": "nvfp4",
+      "max-context": 262144,
+      "max-running": 1,
+      "expert-cache": "auto",
+      "vram-reserve-mib": 512,
+      "expert-profile": "D:/basalt/engine/basalt-v0.7.2-windows-x64/data/profiles/qwen4exp-40x256.prof",
+      "expert-profile-save": "D:/basalt/data/profiles/qwen4exp-40x256-5070laptop.prof",
+      "resident-experts": true,
+      "ram-reserve-mib": 512,
+      "ple-io": "direct",
+      "ple-row-cache": 1048576,
+      "ple-inflight": 1024,
+      "checkpoint-pool-mib": 512,
+      "prompt-cache": 2,
+      "drafter": "dflash2",
+      "spec": 20,
+      "adapt-swaps": 256,
+      "relaxed-drafting": 0.3,
+      "route-tail-skip": 5,
+      "route-prior": 1.2,
+      "stall-seconds": 300,
+      "vision": "dynamic",
+      "fit-max-tokens": true,
+      "adapt-every": 2
+    }
+  ],
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8090
+  }
+}
