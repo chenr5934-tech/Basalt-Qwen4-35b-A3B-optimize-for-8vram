@@ -1,45 +1,88 @@
 # Basalt × Qwen4-35B-A3B-abliterated 优化方案（8 GB 显存）
 
 在 8 GB 显存 + 32 GB 内存的 50 系笔记本显卡上部署 33 GB 的 MoE 模型，
-256K 上下文。长答速度从约 43 t/s 提到 **96 t/s**（最新调优，见下方版本表）。
+256K 上下文。长答速度从约 43 t/s 提到 **96 t/s**。
+
+仓库提供两套调优：**V1** 从零到能跑（78.5 t/s），**V2** 在此基础上再快 18 t/s。
+两者是分工关系，不是版本迭代。
 
 | 机器 | 显存 | 内存 | 状态 |
 |---|---|---|---|
 | RTX 5070 Laptop | 8 GB | 32 GB | ✅ 完整跑通 |
 | RTX 5060 Laptop | 8 GB | — | ✅ 跑通 |
 
-## 版本对照
+## 两版文档的分工
 
-两套调优并存，按需取用。**新版不替代旧版**，旧版在更保守的机器上仍可能更稳。
+仓库里有两份指令书，**不是版本迭代，是分工**。V2 增补 V1，不替代它。
 
-| 版本 | 配置 | 长答 `out/wall` | 长答 `tg` | 关键改动 | 文档 |
-|---|---|---|---|---|---|
-| 阶段 1 | `basalt_config.abliterated-256k.json` | 78.5 t/s | — | 基础参数（spec 16 / adapt-swaps 192） | `BASALT-部署调优指令书.md` |
-| **阶段 3** | **`basalt_config.stage3-90tps.json`** | **96.1 t/s** | **101.5**（峰值 127.5） | **PCIe 链路预热** + `adapt-swaps 256` + `spec 20` | **[`BASALT-部署调优指令书V2.md`](BASALT-部署调优指令书V2.md)** |
-
-阶段 3 的收益来源：
-
-| 来源 | 收益 | 性质 |
+| | **V1** `BASALT-部署调优指令书.md` | **V2** `BASALT-部署调优指令书V2.md` |
 |---|---|---|
-| PCIe 链路预热 | 78.5 → 92.5（**+14.0**） | 改启动脚本，零参数改动 |
-| 参数调整 | 92.5 → 96.1（**+3.9**） | `adapt-swaps` 384 → 256 |
+| **回答什么问题** | 怎么从零把服务跑起来 | 跑起来之后怎么再快 18 t/s |
+| **内容性质** | 完整部署手册 | 增量调优记录 |
+| **覆盖范围** | 前置检查、装引擎、拉模型、写配置、启停脚本、验证、失败模式对照表 | PCIe 预热原理、`adapt-swaps` 与 `lendable` 机制、测量协议、参数排除清单 |
+| **适合谁** | 第一次部署，或换机器重装 | 已经跑通 V1，想继续提速 |
+| **能否单独用** | ✅ 可以，从零到可用 | ❌ 不能，需要先有 V1 的环境 |
+| **配套配置** | `basalt_config.abliterated-256k.json` | `basalt_config.stage3-90tps.json` |
+| **配套启动脚本** | `start.bat` | `start-stage3.bat` + `linkkeeper.py` |
+| **长答速度** | 78.5 t/s | **96.1 t/s** |
 
-> **为什么旧版只报 78.5**：GPU 空闲时降到 P8 / PCIe gen1，头几次 host→device 拷贝只有 1.8 GB/s。
-> 引擎启动约 1 秒就探测链路，探到爬坡中的值并写进 `pcie_frac`，影响整轮 prefill 分块。
-> 阶段 3 在启动前先跑 `linkkeeper.py` 把链路跑热，探测值稳定在 14.2+ GB/s。
+**建议读法**：先按 V1 完整走一遍把服务跑起来，再按 V2 §1 加 PCIe 预热、§2 调 `adapt-swaps`。V2 的每一节都假设你已经读过 V1。
+
+### 两版的关键差异
+
+**V1 的核心结论**：MoE 的 10240 个专家分三层放（显存 → 内存 → SSD），瓶颈是内存不是算力。把 `ram-reserve-mib` 和 `checkpoint-pool-mib` 压下来，让专家全进内存，速度从 43 提到 78.5。
+
+**V2 的两项新发现**：
+
+| 发现 | 收益 | 为什么 V1 没写 |
+|---|---|---|
+| **PCIe 链路预热** | 78.5 → 92.5（**+14.0**） | V1 的所有测量都在冷链路上做的，78.5 本身就是被污染的数字 |
+| **`adapt-swaps` 要小不要大** | 92.5 → 96.1（**+3.9**） | V1 只有单次测量，噪声 ±6 盖住了 3.9 的差异 |
+
+> **为什么 V1 只报 78.5**：GPU 空闲时降到 P8 / PCIe gen1，头几次 host→device 拷贝只有 1.8 GB/s。
+> 引擎启动约 1 秒就探测链路，探到爬坡中的值并写进 `pcie_frac`（0.30 vs 0.39），
+> 进而决定 prefill 分块规划（`stream from 10240` vs `8192 tokens`），影响整轮运行。
+> V2 在启动前先跑 `linkkeeper.py` 把链路跑热，探测值稳定在 14.2+ GB/s。
+>
+> **这是真实的运行时差异，不是测量技巧。** 按 V2 启动，用户拿到的是 92.5 起，不是 78.5。
+
+### 两版配置的实际差异
+
+`basalt_config.stage3-90tps.json` 相对 `basalt_config.abliterated-256k.json` 改了 5 项 + 新增 1 项：
+
+| 字段 | V1 | V2 | 依据 |
+|---|---|---|---|
+| `ram-reserve-mib` | 1024 | **512** | 压到安全下限，让专家全进 RAM（0 GiB 落 SSD） |
+| `spec` | 16 | **20** | 验证窗口更长，命中率提升 |
+| `adapt-swaps` | 192 | **256** | `lendable` 槽位最优（见 V2 §2） |
+| `route-prior` | 1.0 | **1.2** | 路由先验偏移，配合 spec 20 |
+| `adapt-every` | 无 | **2**（新增） | 自适应间隔 |
+| `vision` | dynamic | dynamic | **保持开启** |
+
+其余 21 项完全相同。
+
+### 什么时候该用 V1 的配置
+
+V2 的配置在 8 GB 显存 / 32 GB 内存上验证过。如果你的机器：
+
+- 内存少于 28 GB（`ram-reserve-mib 512` 可能触发 RAM guard）
+- 不需要 PCIe 预热（桌面卡常驻高频，降频策略不同）
+- 只需要能跑，不追求极限速度
+
+那 V1 的 `basalt_config.abliterated-256k.json` 更保守，风险更低。
 
 ## 文件
 
 | 文件 | 说明 |
 |---|---|
-| **`BASALT-部署调优指令书.md`** | **主文档**（阶段 1）。完整部署步骤、参数解释、已知失败模式。可以直接喂给 AI agent 执行 |
-| **`BASALT-部署调优指令书V2.md`** | **V2 指令书**。阶段 3 增量：PCIe 预热原理、`adapt-swaps` 与 `lendable` 的机制、测量协议、96 t/s 配置详解 |
-| `basalt_config.abliterated-256k.json` | 阶段 1 定稿配置（256K，nvfp4 KV，DFlash 2 spec 16） |
-| **`basalt_config.stage3-90tps.json`** | **阶段 3 定稿配置**（spec 20 / adapt-swaps 256 / adapt-every 2） |
-| `start.bat` | 阶段 1 启动脚本（无预热） |
-| **`start-stage3.bat`** | **阶段 3 启动脚本，含 PCIe 预热** |
+| **`BASALT-部署调优指令书.md`** | **V1 主文档**。完整部署步骤、参数解释、已知失败模式。可以直接喂给 AI agent 执行 |
+| **`BASALT-部署调优指令书V2.md`** | **V2 指令书**。相对 V1 的增量：PCIe 预热原理、`adapt-swaps` 与 `lendable` 的机制、测量协议、96 t/s 配置详解 |
+| `basalt_config.abliterated-256k.json` | V1 定稿配置（256K，nvfp4 KV，DFlash 2 spec 16） |
+| **`basalt_config.stage3-90tps.json`** | **V2 定稿配置**（spec 20 / adapt-swaps 256 / adapt-every 2） |
+| `start.bat` | V1 启动脚本（无预热） |
+| **`start-stage3.bat`** | **V2 启动脚本，含 PCIe 预热** |
 | **`linkkeeper.py`** | 链路预热进程，被 `start-stage3.bat` 调用。需 CUDA 版 torch |
-| `stop.bat` + `stop.ps1` | 停止脚本（按端口找孙进程，见指令书 §6） |
+| `stop.bat` + `stop.ps1` | 停止脚本（按端口找孙进程，见 V1 §6） |
 
 ## 快速开始
 
@@ -53,7 +96,8 @@
 https://github.com/chenr5934-tech/Basalt-Qwen4-35b-A3B-optimize-for-8vram
 
 要求：
-1. 先 clone 这个仓库，读 README.md 和 BASALT-部署调优指令书.md
+1. 先 clone 这个仓库，读 README.md 和 BASALT-部署调优指令书.md（V1 部署）
+   再读 BASALT-部署调优指令书V2.md（V2 提速）
 2. 按指令书 §1 做前置检查，把显存/内存结果告诉我
 3. 按 §2 装引擎和 venv 依赖，§3 拉模型（33 GB，下载前确认磁盘空间）
 4. 按 §4 写配置，§5 写启动脚本，§6 写停止脚本
@@ -74,8 +118,8 @@ agent 会自己读指令书、改路径、装依赖、验证。**指令书是按
 1. 按 `BASALT-部署调优指令书.md` 的 §2 装引擎、§3 拉模型
 2. 改配置文件里的 `expert-profile` 路径，指向你的引擎目录
 3. 改启动脚本里的 `CUDA_LIB`，指向任意含 CUDA 运行时 DLL 的目录
-4. 双击 `start.bat`（阶段 1）或 `start-stage3.bat`（阶段 3，需同时配置 `TORCH_PY`）
-5. 阶段 3 额外确认日志出现 `PCIe probe: 14.2+ GB/s`
+4. 双击 `start.bat`（V1）或 `start-stage3.bat`（V2，需同时配置 `TORCH_PY`）
+5. 用 V2 时额外确认日志出现 `PCIe probe: 14.2+ GB/s`
 
 模型来源：<https://hf-mirror.com/SC117/Qwen4-35B-A3B-abliterated-Basalt>
 引擎来源：<https://github.com/jesdga95/basalt>（v0.7.2）
@@ -89,11 +133,11 @@ MoE 模型 10240 个专家分三层放：显存缓存 → 内存常驻 → SSD�
 
 | 参数 | 从 | 到 |
 |---|---|---|
-| `ram-reserve-mib` | 3072 | 1024（阶段 1）→ **512**（阶段 3） |
+| `ram-reserve-mib` | 3072 | 1024（V1）→ **512**（V2） |
 | `checkpoint-pool-mib` | 4096 | 512 ← 最关键，`ram-experts` 12.6 → 16.1 GB |
 | `prompt-cache` | 6 | 2 |
 
-阶段 3 追加两个方向：
+V2 追加两个方向：
 
 **1. 让 PCIe 链路保持热态**（启动前预热），否则引擎探测到慢链路，prefill 分块规划变差，整轮慢 14 t/s。
 
