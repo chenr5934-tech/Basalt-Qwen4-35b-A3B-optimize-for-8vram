@@ -15,7 +15,7 @@
 | 版本 | 配置 | 长答 `out/wall` | 长答 `tg` | 关键改动 | 文档 |
 |---|---|---|---|---|---|
 | 阶段 1 | `basalt_config.abliterated-256k.json` | 78.5 t/s | — | 基础参数（spec 16 / adapt-swaps 192） | `BASALT-部署调优指令书.md` |
-| **阶段 3** | **`basalt_config.stage3-90tps.json`** | **96.1 t/s** | **101.5**（峰值 127.5） | **PCIe 链路预热** + `adapt-swaps 256` + `spec 20` | **[`TUNING-stage3-90tps.md`](TUNING-stage3-90tps.md)** |
+| **阶段 3** | **`basalt_config.stage3-90tps.json`** | **96.1 t/s** | **101.5**（峰值 127.5） | **PCIe 链路预热** + `adapt-swaps 256` + `spec 20` | **[`BASALT-部署调优指令书V2.md`](BASALT-部署调优指令书V2.md)** |
 
 阶段 3 的收益来源：
 
@@ -33,7 +33,7 @@
 | 文件 | 说明 |
 |---|---|
 | **`BASALT-部署调优指令书.md`** | **主文档**（阶段 1）。完整部署步骤、参数解释、已知失败模式。可以直接喂给 AI agent 执行 |
-| **`TUNING-stage3-90tps.md`** | **阶段 3 调优记录**。PCIe 预热原理、`adapt-swaps` 与 `lendable` 的机制、测量协议、96 t/s 配置详解 |
+| **`BASALT-部署调优指令书V2.md`** | **V2 指令书**。阶段 3 增量：PCIe 预热原理、`adapt-swaps` 与 `lendable` 的机制、测量协议、96 t/s 配置详解 |
 | `basalt_config.abliterated-256k.json` | 阶段 1 定稿配置（256K，nvfp4 KV，DFlash 2 spec 16） |
 | **`basalt_config.stage3-90tps.json`** | **阶段 3 定稿配置**（spec 20 / adapt-swaps 256 / adapt-every 2） |
 | `start.bat` | 阶段 1 启动脚本（无预热） |
@@ -63,7 +63,7 @@ https://github.com/chenr5934-tech/Basalt-Qwen4-35b-A3B-optimize-for-8vram
 遇到指令书 §8 列出的失败模式，按表里的修法处理，不用问我。
 每一步完成后简报一次结果。
 
-如果速度明显低于 96 t/s，先读 TUNING-stage3-90tps.md §1，
+如果速度明显低于 96 t/s，先读 BASALT-部署调优指令书V2.md §1，
 确认启动日志的 PCIe probe 是否达到 14.2+ GB/s。
 ```
 
