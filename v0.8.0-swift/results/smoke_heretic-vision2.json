@@ -1,0 +1,25 @@
+{
+ "tag": "heretic-vision2",
+ "config": "D:\\basalt\\basalt_config.heretic.json",
+ "model": "models/Swift-Qwen4-35B-A3B-Heretic.basalt",
+ "alias": "qwen4-35b-a3b-heretic",
+ "ready": true,
+ "banner_ok": true,
+ "text": {
+  "ans": "2",
+  "err": "",
+  "out": 2,
+  "sec": 1.2,
+  "ok": true
+ },
+ "vision": {
+  "ans": "1) 左边：红色矩形\n2) 右边：蓝色椭圆\n3) 英文原文：\n   - BASALT VISION TEST 2026\n   - Left red rectangle. Right blue ellipse.",
+  "err": "",
+  "out": 47,
+  "sec": 2.4,
+  "ok": true,
+  "left_red_rect": true,
+  "right_blue_ellipse": true,
+  "text": true
+ }
+}

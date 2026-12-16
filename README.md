@@ -6,6 +6,28 @@
 仓库提供两套调优：**V1** 从零到能跑（78.5 t/s），**V2** 在此基础上再快 18 t/s。
 两者是分工关系，不是版本迭代。
 
+---
+
+## v0.8.0 更新：Swift-Qwen4-35B-A3B-Heretic 版（2026-12-16）
+
+新增 [`v0.8.0-swift/README.md`](v0.8.0-swift/README.md)：在 **basalt v0.8.0** 上以 **Swift-Qwen4-35B-A3B-Heretic** 为例的完整调优与客户端接入实录。
+
+| 项目 | 实测 |
+|---|---|
+| 上下文 / 视觉 | 256K · `vision: dynamic` 开启（启动日志 `images=on` / `vision=gpu0`） |
+| 长答解码（600 tok ×4） | out/wall 中位 **108.8 t/s**，tg 中位 **115.0 t/s**（最高 137.5），命中率中位 94.3% |
+| 全部 12 请求（短+长） | out/wall 中位 **96.0 t/s**，均值 103.7，tg 中位 107.4 |
+| Prefill（全新读） | 4K 1,969 t/s；8K **4,136**；11K **4,898**；15K **5,575** t/s |
+| 长上下文检索 | 244,054 token（256K 的 93%）**3/3** 命中 |
+| 质量回归 | 20 题 **17/20**；扩展 16 题 **9.19/10**（自动题 8/8） |
+
+核心改动：`resident-budget-gib 17`（解锁被 45% RAM 上限锁在 ~14.05 GiB 的自动预算）、`route-tail-skip 2`（有损但最大杠杆：long ~70 → 106.9 t/s）、`drafter mtp`、`vram-reserve-mib 256`、`adapt-every 4`。文档还包含视觉与 reasoning 的服务端实测/调用示例、DSH / Pi Agent / CC-Switch 接入坑、失败清单，以及 v0.7.2 回滚步骤。
+
+- 定稿配置：[`v0.8.0-swift/basalt_config.heretic.json`](v0.8.0-swift/basalt_config.heretic.json)
+- 原始验证数据：[`v0.8.0-swift/results/`](v0.8.0-swift/results/)
+
+> 下面的 V1 / V2 文档是 **v0.7.2（abliterated 模型）** 的部署与调优记录，仍然有效。想直接上 v0.8.0 的，让 agent 读 `v0.8.0-swift/README.md`，配合其中的配置与失败清单执行。
+
 ## 实测质量对比（两套配置都测过）
 
 同一台机器、同一个模型包，唯一变量是推理参数。**没有全面赢家，各有强项。**
@@ -104,6 +126,9 @@ V2 的配置在 8 GB 显存 / 32 GB 内存上验证过。如果你的机器：
 
 | 文件 | 说明 |
 |---|---|
+| **`v0.8.0-swift/README.md`** | **v0.8.0 调优与接入实录**（Swift/Heretic 示例）：定稿配置、调优数据、失败清单、视觉/推理调用、DSH/Pi/CC-Switch 接入 |
+| `v0.8.0-swift/basalt_config.heretic.json` | v0.8.0 定稿配置（Swift-Heretic，256K，视觉开启） |
+| `v0.8.0-swift/results/` | v0.8.0 定稿验证原始结果（verify / bench / prefill / quality / vision smoke） |
 | **`BASALT-部署调优指令书.md`** | **V1 主文档**。完整部署步骤、参数解释、已知失败模式。可以直接喂给 AI agent 执行 |
 | **`BASALT-部署调优指令书V2.md`** | **V2 指令书**。相对 V1 的增量：PCIe 预热原理、`adapt-swaps` 与 `lendable` 的机制、测量协议、96 t/s 配置详解 |
 | `basalt_config.abliterated-256k.json` | V1 定稿配置（256K，nvfp4 KV，DFlash 2 spec 16） |

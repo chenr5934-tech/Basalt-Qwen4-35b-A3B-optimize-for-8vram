@@ -1,0 +1,57 @@
+{
+ "tag": "final-sizes",
+ "rows": [
+  {
+   "in": 4198,
+   "out": 1,
+   "wall": 2.2,
+   "pr_total": 4198,
+   "reused": 0,
+   "read": 4198,
+   "ms": 2132,
+   "tok_s": 1969.0,
+   "label": "4096",
+   "target": 4096,
+   "pass_no": 1
+  },
+  {
+   "in": 8035,
+   "out": 1,
+   "wall": 1.99,
+   "pr_total": 8035,
+   "reused": 0,
+   "read": 8035,
+   "ms": 1943,
+   "tok_s": 4135.8,
+   "label": "8192",
+   "target": 8192,
+   "pass_no": 1
+  },
+  {
+   "in": 11276,
+   "out": 1,
+   "wall": 2.35,
+   "pr_total": 11276,
+   "reused": 0,
+   "read": 11276,
+   "ms": 2302,
+   "tok_s": 4897.9,
+   "label": "12288",
+   "target": 12288,
+   "pass_no": 1
+  },
+  {
+   "in": 15209,
+   "out": 1,
+   "wall": 2.77,
+   "pr_total": 15209,
+   "reused": 0,
+   "read": 15209,
+   "ms": 2728,
+   "tok_s": 5574.5,
+   "label": "16384",
+   "target": 16384,
+   "pass_no": 1
+  }
+ ]
+}
