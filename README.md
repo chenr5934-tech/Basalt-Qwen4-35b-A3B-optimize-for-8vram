@@ -3,14 +3,14 @@
 在 8 GB 显存 + 32 GB 内存的 50 系笔记本显卡上部署 33 GB 的 MoE 模型，
 256K 上下文。长答速度从约 43 t/s 提到 **96 t/s**。
 
-仓库提供两套调优：**V1** 从零到能跑（78.5 t/s），**V2** 在此基础上再快 18 t/s。
-两者是分工关系，不是版本迭代。
+v0.7.2 上提供两套调优：**V1** 从零到能跑（78.5 t/s），**V2** 在此基础上再快 18 t/s。
+两者是分工关系，不是版本迭代；**v0.8.0 见下方的 V3 指令书**。
 
 ---
 
 ## v0.8.0 更新：Swift-Qwen4-35B-A3B-Heretic 版（2026-12-16）
 
-新增 [`v0.8.0-swift/README.md`](v0.8.0-swift/README.md)：在 **basalt v0.8.0** 上以 **Swift-Qwen4-35B-A3B-Heretic** 为例的完整调优与客户端接入实录。
+新增 **[`BASALT-部署调优指令书V3.md`](BASALT-部署调优指令书V3.md)**（V3 指令书）：在 **basalt v0.8.0** 上以 **Swift-Qwen4-35B-A3B-Heretic** 为例的完整调优与客户端接入实录。
 
 | 项目 | 实测 |
 |---|---|
@@ -21,12 +21,12 @@
 | 长上下文检索 | 244,054 token（256K 的 93%）**3/3** 命中 |
 | 质量回归 | 20 题 **17/20**；扩展 16 题 **9.19/10**（自动题 8/8） |
 
-核心改动：`resident-budget-gib 17`（解锁被 45% RAM 上限锁在 ~14.05 GiB 的自动预算）、`route-tail-skip 2`（有损但最大杠杆：long ~70 → 106.9 t/s）、`drafter mtp`、`vram-reserve-mib 256`、`adapt-every 4`。文档还包含视觉与 reasoning 的服务端实测/调用示例、DSH / Pi Agent / CC-Switch 接入坑、失败清单，以及 v0.7.2 回滚步骤。
+核心改动：`resident-budget-gib 17`（解锁被 45% RAM 上限锁在 ~14.05 GiB 的自动预算）、`route-tail-skip 2`（有损但最大杠杆：丢弃 GPU 未持有的低排名专家，long ~70 → 106.9 t/s；R 越小丢得越多，k=10 时取 1–9）、`drafter mtp`、`vram-reserve-mib 256`、`adapt-every 4`。文档还包含视觉与 reasoning 的服务端实测/调用示例、DSH / Pi Agent / CC-Switch 接入坑、失败清单，以及 v0.7.2 回滚步骤。
 
 - 定稿配置：[`v0.8.0-swift/basalt_config.heretic.json`](v0.8.0-swift/basalt_config.heretic.json)
 - 原始验证数据：[`v0.8.0-swift/results/`](v0.8.0-swift/results/)
 
-> 下面的 V1 / V2 文档是 **v0.7.2（abliterated 模型）** 的部署与调优记录，仍然有效。想直接上 v0.8.0 的，让 agent 读 `v0.8.0-swift/README.md`，配合其中的配置与失败清单执行。
+> 下面的 V1 / V2 文档是 **v0.7.2（abliterated 模型）** 的部署与调优记录，仍然有效；v0.8.0 见 **V3 指令书**。想直接上 v0.8.0 的，让 agent 读 `BASALT-部署调优指令书V3.md`，配合 `v0.8.0-swift/` 里的配置与失败清单执行。
 
 ## 实测质量对比（两套配置都测过）
 
@@ -62,24 +62,24 @@
 | RTX 5070 Laptop | 8 GB | 32 GB | ✅ 完整跑通 |
 | RTX 5060 Laptop | 8 GB | — | ✅ 跑通 |
 
-## 两版文档的分工
+## 三版文档的分工
 
-仓库里有两份指令书，**不是版本迭代，是分工**。V2 增补 V1，不替代它。
+仓库里现在有三份指令书：**V1 / V2 是 v0.7.2 的分工组合，V3 是 v0.8.0 的新一卷**（以 Swift-Heretic 版为例）。V2 增补 V1，不替代它；V3 的调优、配置与接入部分可独立参考，基础部署（装引擎、拉模型、目录结构）仍建议先看 V1。
 
-| | **V1** `BASALT-部署调优指令书.md` | **V2** `BASALT-部署调优指令书V2.md` |
-|---|---|---|
-| **回答什么问题** | 怎么从零把服务跑起来 | 跑起来之后怎么再快 18 t/s |
-| **内容性质** | 完整部署手册 | 增量调优记录 |
-| **覆盖范围** | 前置检查、装引擎、拉模型、写配置、启停脚本、验证、失败模式对照表 | PCIe 预热原理、`adapt-swaps` 与 `lendable` 机制、测量协议、参数排除清单 |
-| **适合谁** | 第一次部署，或换机器重装 | 已经跑通 V1，想继续提速 |
-| **能否单独用** | ✅ 可以，从零到可用 | ❌ 不能，需要先有 V1 的环境 |
-| **配套配置** | `basalt_config.abliterated-256k.json` | `basalt_config.stage3-90tps.json` |
-| **配套启动脚本** | `start.bat` | `start-stage3.bat` + `linkkeeper.py` |
-| **长答速度** | 78.5 t/s | **96.1 t/s** |
+| | **V1** `BASALT-部署调优指令书.md` | **V2** `BASALT-部署调优指令书V2.md` | **V3** `BASALT-部署调优指令书V3.md` |
+|---|---|---|---|
+| **回答什么问题** | 怎么从零把服务跑起来 | 跑起来之后怎么再快 18 t/s | v0.8.0 怎么调到 100+ t/s：参数、验证、视觉/推理、客户端接入、回滚 |
+| **内容性质** | 完整部署手册（v0.7.2） | 增量调优记录（v0.7.2） | 完整调优与接入实录（v0.8.0，Swift-Heretic 示例） |
+| **覆盖范围** | 前置检查、装引擎、拉模型、写配置、启停脚本、验证、失败模式对照表 | PCIe 预热原理、`adapt-swaps` 与 `lendable` 机制、测量协议、参数排除清单 | 定稿配置与 6 处改动、调优数据、prefill 曲线、质量评测、失败清单、DSH/Pi/CC-Switch 接入、回滚 |
+| **适合谁** | 第一次部署，或换机器重装 | 已经跑通 V1，想继续提速 | 升级 v0.8.0、需要视觉/推理或客户端接入 |
+| **能否单独用** | ✅ 可以，从零到可用 | ❌ 不能，需要先有 V1 的环境 | ⚠️ 调优/配置/接入可独立参考；引擎与模型获取等基础步骤沿用 V1 |
+| **配套配置** | `basalt_config.abliterated-256k.json` | `basalt_config.stage3-90tps.json` | `v0.8.0-swift/basalt_config.heretic.json` |
+| **配套启动脚本** | `start.bat` | `start-stage3.bat` + `linkkeeper.py` | 启动/停止约定与检查项见 V3 §9.1（预热逻辑同 V2 的 `linkkeeper.py`） |
+| **长答速度** | 78.5 t/s | **96.1 t/s** | **108.8 t/s**（全部 12 请求 out/wall 中位 96.0） |
 
-**建议读法**：先按 V1 完整走一遍把服务跑起来，再按 V2 §1 加 PCIe 预热、§2 调 `adapt-swaps`。V2 的每一节都假设你已经读过 V1。
+**建议读法**：先按 V1 完整走一遍把服务跑起来，再按 V2 §1 加 PCIe 预热、§2 调 `adapt-swaps`（仍在 v0.7.2 上）。要升级到 **v0.8.0**，直接读 **V3**：按 §2 写配置、§9.1 检查启动日志，其余调优数据、失败清单与客户端接入可独立参考。
 
-### 两版的关键差异
+### V1 → V2 的关键差异（v0.7.2）
 
 **V1 的核心结论**：MoE 的 10240 个专家分三层放（显存 → 内存 → SSD），瓶颈是内存不是算力。把 `ram-reserve-mib` 和 `checkpoint-pool-mib` 压下来，让专家全进内存，速度从 43 提到 78.5。
 
@@ -97,7 +97,7 @@
 >
 > **这是真实的运行时差异，不是测量技巧。** 按 V2 启动，用户拿到的是 92.5 起，不是 78.5。
 
-### 两版配置的实际差异
+### V1 → V2 配置的实际差异（v0.7.2）
 
 `basalt_config.stage3-90tps.json` 相对 `basalt_config.abliterated-256k.json` 改了 5 项 + 新增 1 项：
 
@@ -126,9 +126,9 @@ V2 的配置在 8 GB 显存 / 32 GB 内存上验证过。如果你的机器：
 
 | 文件 | 说明 |
 |---|---|
-| **`v0.8.0-swift/README.md`** | **v0.8.0 调优与接入实录**（Swift/Heretic 示例）：定稿配置、调优数据、失败清单、视觉/推理调用、DSH/Pi/CC-Switch 接入 |
-| `v0.8.0-swift/basalt_config.heretic.json` | v0.8.0 定稿配置（Swift-Heretic，256K，视觉开启） |
-| `v0.8.0-swift/results/` | v0.8.0 定稿验证原始结果（verify / bench / prefill / quality / vision smoke） |
+| **`BASALT-部署调优指令书V3.md`** | **V3 指令书**（v0.8.0，Swift-Heretic 示例）：定稿配置、调优数据、失败清单、视觉/推理调用、DSH/Pi/CC-Switch 接入、回滚 |
+| `v0.8.0-swift/basalt_config.heretic.json` | V3 配套定稿配置（Swift-Heretic，256K，视觉开启） |
+| `v0.8.0-swift/results/` | V3 定稿验证原始结果（verify / bench / prefill / quality / vision smoke） |
 | **`BASALT-部署调优指令书.md`** | **V1 主文档**。完整部署步骤、参数解释、已知失败模式。可以直接喂给 AI agent 执行 |
 | **`BASALT-部署调优指令书V2.md`** | **V2 指令书**。相对 V1 的增量：PCIe 预热原理、`adapt-swaps` 与 `lendable` 的机制、测量协议、96 t/s 配置详解 |
 | `basalt_config.abliterated-256k.json` | V1 定稿配置（256K，nvfp4 KV，DFlash 2 spec 16） |
@@ -166,6 +166,8 @@ https://github.com/chenr5934-tech/Basalt-Qwen4-35b-A3B-optimize-for-8vram
 ```
 
 agent 会自己读指令书、改路径、装依赖、验证。**指令书是按 agent 可执行格式写的**，里面有完整的报错原文对照表。
+
+> 想直接部署 v0.8.0（Swift/Heretic）：让 agent 读 `README.md` 与 [`BASALT-部署调优指令书V3.md`](BASALT-部署调优指令书V3.md)，按其 §2 配置、§9.1 启动检查、§8 失败清单执行；装引擎、拉模型等基础步骤沿用 V1（引擎换成 v0.8.0，模型换成 [Swift-Qwen4-35B-A3B-Heretic-Basalt](https://huggingface.co/johnlockejrr/Swift-Qwen4-35B-A3B-Heretic-Basalt)）。
 
 ### 方式 B：手动
 

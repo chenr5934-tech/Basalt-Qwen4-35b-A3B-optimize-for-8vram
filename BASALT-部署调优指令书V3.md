@@ -1,10 +1,10 @@
-# Basalt v0.8.0 × Swift-Qwen4-35B-A3B-Heretic：8 GB 显存调优与接入实录
+# BASALT 部署调优指令书 V3：basalt v0.8.0 × Swift-Qwen4-35B-A3B-Heretic（8 GB 显存）
 
 > 实测日期：2026-12-16 · Windows 11 x64 · RTX 5070 Laptop 8 GB（Blackwell sm_120）· 32 GB 内存（可用约 31.2 GB）· Ryzen 9 8940HX · 驱动 617.42 / CUDA 13.4
 > 引擎：basalt v0.8.0 windows-x64 · 模型：`Swift-Qwen4-35B-A3B-Heretic-Basalt`（32.02 GiB，qwen4exp，40 层 × 256 专家，带 vision / dflash2 / mtp）
 > 目标：256K 上下文 + 视觉（`vision: dynamic`）+ 约 100 tok/s 解码 + 4k+ 预填 + 长程稳定 + 可回滚
 
-本文以 **Swift（Heretic）版**为例，记录把 basalt 从 v0.7.2 升级到 v0.8.0 并把 35B MoE 模型在 8 GB 显存笔记本上调到 100+ tok/s 的完整经验：定稿配置、每一项参数的依据、验证数据、失败清单，以及 DSH / Pi Agent / CC-Switch 的接入坑。
+> 版本关系：V1（`BASALT-部署调优指令书.md`）与 V2（`BASALT-部署调优指令书V2.md`）是 **v0.7.2** 的部署/调优记录；**V3 对应 v0.8.0**。本文以 **Swift（Heretic）版**为例，记录把 basalt 从 v0.7.2 升级到 v0.8.0 并把 35B MoE 模型在 8 GB 显存笔记本上调到 100+ tok/s 的完整经验：定稿配置、每一项参数的依据、验证数据、失败清单，以及 DSH / Pi Agent / CC-Switch 的接入坑。基础部署（引擎/模型下载、目录结构）仍可沿用 V1；V3 的配套配置与原始结果在 [`v0.8.0-swift/`](v0.8.0-swift/)。
 
 > 说明：完整的 20 题回归、244K 检索、速度与预填曲线是在**同一套参数**的 `basalt_config.stage3-final.json`（abliterated 模型）上跑的；Swift/Heretic 版是同一参数集 + 独立 `expert-profile-save`，通过了 `config check`、文本+视觉冒烟与真实插画识别。本机三份模型配置（abliterated / uncensored / heretic）共用这套定稿参数。
 
@@ -23,7 +23,7 @@
 | 全部 12 请求 | out/wall 中位 **96.0 t/s**，均值 103.7，tg 中位 107.4 |
 | 扩展质量 16 题 | 9.19/10（147/160），自动题 8/8 通过 |
 
-**读法**：绝对速度随 GPU 时钟、可用内存、驱动状态波动——同一配置不同时刻 long 中位可在 70–110 t/s 之间浮动。请以**参数之间的相对关系**为准，复测时保持同一预热与测量协议。原始数据都在 [`results/`](results/)。
+**读法**：绝对速度随 GPU 时钟、可用内存、驱动状态波动——同一配置不同时刻 long 中位可在 70–110 t/s 之间浮动。请以**参数之间的相对关系**为准，复测时保持同一预热与测量协议。原始数据都在 [`v0.8.0-swift/results/`](v0.8.0-swift/results/)。
 
 ---
 
@@ -49,7 +49,7 @@
 
 ## 2. 最终配置（Swift / Heretic）
 
-配置文件：[`basalt_config.heretic.json`](basalt_config.heretic.json)（完整内容如下，`expert-profile` 等路径按本机 `D:\basalt` 布局填写，换目录部署时改掉即可）。
+配置文件：[`v0.8.0-swift/basalt_config.heretic.json`](v0.8.0-swift/basalt_config.heretic.json)（完整内容如下，`expert-profile` 等路径按本机 `D:\basalt` 布局填写，换目录部署时改掉即可）。
 
 ```json
 {
@@ -145,6 +145,8 @@
 | 3 | 92–96 t/s | 91.5% |
 | **2** | **106.9 t/s** | **93.6%** |
 
+**它具体决定什么**（引擎 `flags.toml` / `docs/precision/quality.md`）：只看解码窗口、只看 GPU 没持有的专家；如果某专家在当前窗口的**每一条**路由记录里按权重排名都是 R 或更低（0-based，在每 token 的 k 个路由专家里数；Qwen4-35B-A3B 的 k=10，R 取 1–9，`true` 等价于 9），就**既不拷贝也不计算**，门控权重置 0，其余权重不重新归一化。R 越小丢得越多；它不改路由选择（那是 `route-prior` 的事），也不影响 prompt / prefill 和草稿器路由。
+
 **收益**：每降一档，GPU 未持有的低排名专家被更激进地丢弃（不再从 RAM 取），命中率与解码速度同步上升。
 
 **代价**：有损解码。创作类偶发字数超限、局部逻辑瑕疵或英文词泄漏（见 §5.2）。定稿选 2，因为质量回归 17/20、检索 9/9 均未下降；若更看重创作稳定性，回退 `route-tail-skip 3`（实测约 95.6 / 99.3 t/s，仍接近目标）再复测。
@@ -188,7 +190,7 @@ GPU 空闲时降到 P8 / PCIe gen1，头几次 host→device 拷贝只有约 1.8
 
 **为什么 4K 和 8K 差一倍**：引擎按 PCIe 探测值（本次 14.3–14.4 GB/s）决定在 chunk ≥ 7168/8192 时才启用「流式全部专家」快路径；4K 级短文档走另一条路径，约 2k t/s。**结论**：8K 以上稳定 4k+ t/s；4K 级短提示不要指望 4k+。
 
-**长上下文**：输入 **244,054 token**（256K 的 93%），三个检索问题（答案 周四 / 302 / A7391）**3/3 全中**；每次全量 prefill 约 **45–49 s**（日志中稳态 prefill 约 5.0–5.4k t/s），无 400、无崩溃。原始结果见 [`results/verify_final.json`](results/verify_final.json) 和 [`results/benchpfsizes_final-sizes.json`](results/benchpfsizes_final-sizes.json)。
+**长上下文**：输入 **244,054 token**（256K 的 93%），三个检索问题（答案 周四 / 302 / A7391）**3/3 全中**；每次全量 prefill 约 **45–49 s**（日志中稳态 prefill 约 5.0–5.4k t/s），无 400、无崩溃。原始结果见 [`v0.8.0-swift/results/verify_final.json`](v0.8.0-swift/results/verify_final.json) 和 [`v0.8.0-swift/results/benchpfsizes_final-sizes.json`](v0.8.0-swift/results/benchpfsizes_final-sizes.json)。
 
 ---
 
@@ -378,17 +380,17 @@ providers:
 
 | 路径 | 说明 |
 |---|---|
-| [`basalt_config.heretic.json`](basalt_config.heretic.json) | Swift / Heretic 定稿配置（完整参数，视觉开启） |
-| [`results/verify_final.json`](results/verify_final.json) | 全量验证原始记录：视觉、20 题质量尾部、prefill 曲线、12 请求解码、244K 检索、日志尾 |
-| [`results/quality_final-quality.json`](results/quality_final-quality.json) | 20 题固定回归逐题结果 |
-| [`results/quality_extended_final-ext.json`](results/quality_extended_final-ext.json) | 扩展质量 16 题逐题结果（编码 / 提示词 / 小说 / 逻辑） |
-| [`results/bench_final-speed.json`](results/bench_final-speed.json) | 12 请求解码基准原始数据（short/long，含 tg、hit、acc） |
-| [`results/benchpfsizes_final-sizes.json`](results/benchpfsizes_final-sizes.json) | 4K–16K 输入长度 prefill 曲线 |
-| [`results/smoke_heretic-vision2.json`](results/smoke_heretic-vision2.json) | Swift / Heretic 冒烟测试（文本 + 合成视觉测试图） |
+| [`v0.8.0-swift/basalt_config.heretic.json`](v0.8.0-swift/basalt_config.heretic.json) | Swift / Heretic 定稿配置（完整参数，视觉开启） |
+| [`v0.8.0-swift/results/verify_final.json`](v0.8.0-swift/results/verify_final.json) | 全量验证原始记录：视觉、20 题质量尾部、prefill 曲线、12 请求解码、244K 检索、日志尾 |
+| [`v0.8.0-swift/results/quality_final-quality.json`](v0.8.0-swift/results/quality_final-quality.json) | 20 题固定回归逐题结果 |
+| [`v0.8.0-swift/results/quality_extended_final-ext.json`](v0.8.0-swift/results/quality_extended_final-ext.json) | 扩展质量 16 题逐题结果（编码 / 提示词 / 小说 / 逻辑） |
+| [`v0.8.0-swift/results/bench_final-speed.json`](v0.8.0-swift/results/bench_final-speed.json) | 12 请求解码基准原始数据（short/long，含 tg、hit、acc） |
+| [`v0.8.0-swift/results/benchpfsizes_final-sizes.json`](v0.8.0-swift/results/benchpfsizes_final-sizes.json) | 4K–16K 输入长度 prefill 曲线 |
+| [`v0.8.0-swift/results/smoke_heretic-vision2.json`](v0.8.0-swift/results/smoke_heretic-vision2.json) | Swift / Heretic 冒烟测试（文本 + 合成视觉测试图） |
 
 来源与相关文档：
 
 - 引擎 basalt（v0.8.0）：<https://github.com/jesdga95/basalt>（releases 页下载 `basalt-v0.8.0-windows-x64.zip`）
 - 模型 Swift-Qwen4-35B-A3B-Heretic-Basalt：<https://huggingface.co/johnlockejrr/Swift-Qwen4-35B-A3B-Heretic-Basalt>（国内可用 `hf-mirror.com` 镜像）
-- 仓库内 v0.7.2 部署手册与 V2 调优（V1/V2 文档、PCIe 预热原理、`adapt-swaps` 机制）：[`README.md`](../README.md)
+- 仓库内 v0.7.2 部署手册与 V2 调优（V1/V2 文档、PCIe 预热原理、`adapt-swaps` 机制）：[`README.md`](README.md)
 - 回滚到 v0.7.2 的步骤已写在本文件 §9.3（本机原版文档在本地 `docs/ROLLBACK-v0.7.2.md`，未收入仓库）
