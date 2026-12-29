@@ -55,6 +55,20 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 - `.venv` 的 Pillow 已是 13.0.0（v0.12.0 `uv.lock` 的要求）。v0.8.0 的 `uv.lock` 要求 12.3.0，直接切引擎会被自检拒绝：先 `pip install pillow==12.3.0`，再把 `start.bat` 的 `ENGINE` 改回 `basalt-v0.8.0-windows-x64`。
 - v0.8.0 的三份旧配置备份在 `backup\v080-20261216\`，v0.8.0 的定稿说明见 V3。
 
+## 附：有损配置（质量换速度）
+
+同一仓库里另有两份带 `-lossy` 后缀的配置，用的是 v0.8.0 定稿的三项有损开关（`route-tail-skip 2`、`route-prior 1.2`、`relaxed-drafting 0.3`），面向“愿意用少量质量换速度”的场景：
+
+| 配置 | 模型 | alias |
+|---|---|---|
+| `v0.12.0/basalt_config.abliterated-lossy.json` | Qwen4-35B-A3B-abliterated-NVFP4.basalt | `qwen4-35b-a3b-abliterated` |
+| `v0.12.0/basalt_config.heretic-nvfp4-lossy.json` | Swift-Qwen4-35B-A3B-Heretic-NVFP4-Multilingual-Fix.basalt | `qwen4-35b-a3b-heretic-nvfp4` |
+
+- `spec` 写 8：v0.8.0 把配置里的 20 截成 8，v0.12.0 会真的按 22 开窗口，所以写 8 以复现 v0.8 的有效窗口。
+- 标注方式：文件名带 `-lossy`，菜单显示 `[有损] 质量换速度` 和具体有损项，`start.bat` 横幅打印 `[有损配置]`，引擎启动时也会打印 `warning: lossy flags enabled…`。
+- alias 与无损版相同，同一时间只能起一份配置。
+- **速度未在 v0.12.0 复测**。v0.8.0 上这套参数在 abliterated NVFP4 上是长答 108.8 t/s、20 题 17/20、244K 检索 3/3；代价是创作类偶发字数超限、局部逻辑瑕疵或英文词泄漏。
+
 ## 5. 文件
 
 | 路径 | 说明 |
@@ -62,6 +76,7 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 | `v0.12.0/basalt_config.heretic.json` | Swift 无损定稿（`resident-budget-gib 11`、`adapt-every 1`） |
 | `v0.12.0/basalt_config.abliterated.json` | ab 无损定稿 |
 | `v0.12.0/basalt_config.heretic-nvfp4.json` | Swift NVFP4 无损定稿（`spec 4`、`resident-budget-gib 17`） |
+| `v0.12.0/basalt_config.abliterated-lossy.json` / `v0.12.0/basalt_config.heretic-nvfp4-lossy.json` | 有损配置（质量换速度，见附录） |
 | `v0.12.0/results/bench_final-heretic.json` / `v0.12.0/results/quality_final-heretic-q.json` | heretic 的 12 请求基准与 20 题结果 |
 | `v0.12.0/results/bench_final-ab.json` | ab 的 12 请求基准 |
 | `v0.12.0/results/bench_heretic-nvfp4-ssd.json` | Swift NVFP4 在内存不足（2725 个专家落 SSD）时的基准 |
