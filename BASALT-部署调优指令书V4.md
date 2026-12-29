@@ -12,10 +12,11 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 |---|---|---:|---:|---:|---:|---|---|
 | `v0.12.0/basalt_config.heretic.json` | Swift-Qwen4-35B-A3B-Heretic-GSQ-RCO-IQ3_XXS-Multilingual-Fix.basalt（29.09 GiB） | **78.0** | **82.3**（最高 96.3） | 63.2 | 70.0（均值 68.8） | 通过（2.4 s） | **18/20** |
 | `v0.12.0/basalt_config.abliterated.json` | Qwen4-35B-A3B-abliterated-NVFP4.basalt（32.02 GiB） | 64.7 | 67.9 | 49.1 | 57.0（均值 55.2） | 通过（3.3 s） | 未跑 |
+| `v0.12.0/basalt_config.heretic-nvfp4.json` | Swift-Qwen4-35B-A3B-Heretic-NVFP4-Multilingual-Fix.basalt（32.05 GiB） | 57.4 | 60.8 | 40.6 | 51.7 | 通过 | 17/20 |
 
-两份配置都：无任何 lossy 项、`kv nvfp4`、`max-context 262144`、`vision dynamic`、0 个专家落 SSD、256K 完整可达（`ceiling=262144`）。
+三份配置都：无任何 lossy 项、`kv nvfp4`、`max-context 262144`、`vision dynamic`、256K 完整可达（`ceiling=262144`）。heretic-nvfp4 在内存不足时会有专家落 SSD（见 §1.1）。
 
-## 1. 两份配置的差别
+## 1. 配置差别
 
 | 项 | heretic（Swift） | abliterated（ab） |
 |---|---|---|
@@ -30,6 +31,12 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 
 **为什么 heretic 用 `resident-budget-gib 11`**：这台机器的 Windows host VMM 上限是 11.61 GiB。申请超过它时引擎会整块退回 pageable（日志 `pinned 0.00 GiB … kept pageable`），命中率和 prefill 都会变差。IQ3 包的 RAM 专家只有 8.0 GiB，11 GiB 的 arena 能全部 pin 住且仍有 0 SSD；NVFP4 包的 RAM 专家约 13.5 GiB，超过上限，所以保持 17 的 pageable 方案。
 
+### 1.1 第三份配置：Swift NVFP4（`heretic-nvfp4`）
+
+权重精度比 IQ3_XXS 档更高（GPTQ NVFP4 对比 3.25 bpw 的 GSQ-RCO），20 题同样是 17/20，但慢约 20%。参数：`spec 4`、`adapt-every 4`、`adapt-swaps 256`、`resident-budget-gib 17`，其余同 ab 配置。
+
+它和 ab 配置一样需要更多内存：RAM 专家约 13.5–14.6 GiB，引擎侧要有约 18 GiB 可用内存（系统空闲约 22 GiB）。实测系统空闲只有 20.5 GiB 时，引擎看到 15.0 GiB，2725 个专家（4.5 GiB）落到 SSD，长答从 57.4 掉到 49.5、tg 从 60.8 掉到 53.4。启动前关掉占内存的后台程序即可；日志出现 `experts on SSD` 就说明内存不够。
+
 ## 2. 实测过程里确认的事实
 
 - **pin 住内存的效果**：专家命中率长答 84.8% → 92.0%，170K 检索从 64–68 秒降到 43.7–45.7 秒；解码速度基本不变（69.9 / 74.5），`adapt-every 1` 加上后到 78.0 / 82.3。
@@ -39,9 +46,9 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 
 ## 3. 启动
 
-- 双击 `start.bat` 弹菜单选 `heretic` 或 `abliterated`；`start.bat -y` 直接用 `active_config.txt`（当前 `heretic`）。
+- 双击 `start.bat` 弹菜单选 `heretic`、`heretic-nvfp4` 或 `abliterated`；`start.bat -y` 直接用 `active_config.txt`（当前 `heretic`）。
 - 停止：`stop.bat`。
-- ab 配置启动时需要约 18 GiB 空闲内存，否则会有专家落 SSD（出现 `experts on SSD` 时该轮作废，关掉占内存的程序后重试）。
+- 两份 NVFP4 配置（`abliterated`、`heretic-nvfp4`）启动时需要系统空闲约 22 GiB 内存，否则会有专家落 SSD（出现 `experts on SSD` 时该轮作废，关掉占内存的程序后重试）。
 
 ## 4. 回滚到 v0.8.0
 
@@ -54,7 +61,9 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 |---|---|
 | `v0.12.0/basalt_config.heretic.json` | Swift 无损定稿（`resident-budget-gib 11`、`adapt-every 1`） |
 | `v0.12.0/basalt_config.abliterated.json` | ab 无损定稿 |
+| `v0.12.0/basalt_config.heretic-nvfp4.json` | Swift NVFP4 无损定稿（`spec 4`、`resident-budget-gib 17`） |
 | `v0.12.0/results/bench_final-heretic.json` / `v0.12.0/results/quality_final-heretic-q.json` | heretic 的 12 请求基准与 20 题结果 |
 | `v0.12.0/results/bench_final-ab.json` | ab 的 12 请求基准 |
+| `v0.12.0/results/bench_heretic-nvfp4-ssd.json` | Swift NVFP4 在内存不足（2725 个专家落 SSD）时的基准 |
 | `v0.12.0/results/bench_A-pin11.json` / `v0.12.0/results/bench_A-pin11-ts5.json` | pin 修复与轻度有损对照 |
 | `v0.12.0/results/REPORT_B.md` / `v0.12.0/results/summary_B_T1-T7.json` | NVFP4 Swift 包的完整 7 轮对照 |

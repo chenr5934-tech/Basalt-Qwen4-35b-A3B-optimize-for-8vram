@@ -38,6 +38,7 @@ v0.7.2 上提供两套调优：**V1** 从零到能跑（78.5 t/s），**V2** 在
 |---|---|---:|---:|---|
 | `v0.12.0/basalt_config.heretic.json` | Swift-Qwen4-35B-A3B-Heretic-GSQ-RCO-IQ3_XXS-Multilingual-Fix | **78.0** | **82.3**（最高 96.3） | 18/20 |
 | `v0.12.0/basalt_config.abliterated.json` | Qwen4-35B-A3B-abliterated-NVFP4 | 64.7 | 67.9 | 未跑 |
+| `v0.12.0/basalt_config.heretic-nvfp4.json` | Swift-Qwen4-35B-A3B-Heretic-NVFP4-Multilingual-Fix | 57.4 | 60.8 | 17/20 |
 
 > V3 的定稿为了 100+ t/s 启用了三项有损开关；追求不降智请用 V4。V3 的配置与结果仍保留在 `v0.8.0-swift/`。
 

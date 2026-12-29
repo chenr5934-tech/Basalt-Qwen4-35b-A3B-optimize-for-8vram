@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "models": [
+    {
+      "model": "models/Swift-Qwen4-35B-A3B-Heretic-NVFP4-Multilingual-Fix.basalt",
+      "alias": "qwen4-35b-a3b-heretic-nvfp4",
+      "gpu": "0",
+      "kv": "nvfp4",
+      "max-context": 262144,
+      "max-running": 1,
+      "expert-cache": "auto",
+      "vram-reserve-mib": 256,
+      "expert-profile": "D:/basalt/engine/basalt-v0.12.0-windows-x64/data/profiles/qwen4exp-40x256.prof",
+      "expert-profile-save": "D:/basalt/data/profiles/qwen4exp-40x256-5070laptop-heretic-nvfp4.prof",
+      "resident-experts": true,
+      "ram-reserve-mib": 512,
+      "ple-io": "direct",
+      "ple-row-cache": 1048576,
+      "ple-inflight": 1024,
+      "checkpoint-pool-mib": 512,
+      "prompt-cache": 2,
+      "drafter": "mtp",
+      "spec": 4,
+      "adapt-swaps": 256,
+      "stall-seconds": 300,
+      "vision": "dynamic",
+      "fit-max-tokens": true,
+      "adapt-every": 4,
+      "resident-budget-gib": 17
+    }
+  ],
+  "server": {
+    "host": "127.0.0.1",
+    "port": 8090
+  }
+}
