@@ -64,10 +64,21 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 | `v0.12.0/basalt_config.abliterated-lossy.json` | Qwen4-35B-A3B-abliterated-NVFP4.basalt | `qwen4-35b-a3b-abliterated` |
 | `v0.12.0/basalt_config.heretic-nvfp4-lossy.json` | Swift-Qwen4-35B-A3B-Heretic-NVFP4-Multilingual-Fix.basalt | `qwen4-35b-a3b-heretic-nvfp4` |
 
-- `spec` 写 8：v0.8.0 把配置里的 20 截成 8，v0.12.0 会真的按 22 开窗口，所以写 8 以复现 v0.8 的有效窗口。
+- `spec`：ab 用 **16**，Swift NVFP4 用 **8**（实测见下）。v0.8.0 把配置里的 20 截成 8；v0.12.0 会真的按配置开窗口，所以要实测决定。
 - 标注方式：文件名带 `-lossy`，菜单显示 `[有损] 质量换速度` 和具体有损项，`start.bat` 横幅打印 `[有损配置]`，引擎启动时也会打印 `warning: lossy flags enabled…`。
 - alias 与无损版相同，同一时间只能起一份配置。
-- **速度未在 v0.12.0 复测**。v0.8.0 上这套参数在 abliterated NVFP4 上是长答 108.8 t/s、20 题 17/20、244K 检索 3/3；代价是创作类偶发字数超限、局部逻辑瑕疵或英文词泄漏。
+- **v0.12.0 实测（2026-12-29，256K，视觉开，0 SSD）**：
+
+| 配置 | 短答 out/wall / tg | 长答 out/wall / tg | 全部 | 20 题 | 视觉 | 扩展 16 题 |
+|---|---|---|---|---|---|---|
+| abliterated-lossy（`spec 16`） | 80.0 / 88.0 | **97.2 / 101.2** | 86.0 / 92.0 | 18/20 | 通过 | 自动 8/8、提示词 4/4；小说 747 / 871 / 436 / 360 字，0 个英文词 |
+| heretic-nvfp4-lossy（`spec 8`） | 73.1 / 82.7 | **96.5 / 100.2** | 78.7 / 84.7 | 18/20 | 通过 | 自动 8/8、提示词 4/4；小说 732 / 736 / 585 / 428 字，0 个英文词 |
+| 对照：无损 abliterated | 49.1 / 55.6 | 64.7 / 67.9 | 57.0 | 未跑 | 通过 | 小说 689 / 962 / 619 / 326 字，2 个英文词 |
+| 对照：无损 heretic-nvfp4 | 40.6 / 46.8 | 57.4 / 60.8 | 51.7 | 17/20 | 通过 | 小说 857 / 812 / 590 / 430 字，1 个禁用词 |
+
+  小说超字数在无损版同样出现，说明主要是模型与提示词的行为；这两份有损定稿的创作样本与无损版没有可测差别。
+- 变体：ab 的 `route-tail-skip 3`（77.3 / 81.6）、`4`（71.0 / 75.2）、`spec 20`（87.3 / 91.3）、`spec 24`（100.8 / 104.6）、`R3 + spec 16`（105.7 / 110.1，但 3 个英文词）、原 `spec 8`（92.6 / 96.8，小说里 7 个英文词）；NVFP4 的 `spec 16`（97.6 / 101.4）、`spec 24`（100.9 / 105.0，提示词 3/4）。差异都在噪声内。
+- v0.8.0 上这套参数在 abliterated NVFP4 上是长答 108.8 t/s、20 题 17/20、244K 检索 3/3；v0.12.0 上到不了那个数字（长答约 97）。
 
 ## 5. 文件
 
@@ -80,5 +91,7 @@ V3（v0.8.0）为了 100+ t/s 启用了三项有损开关（`route-tail-skip 2`�
 | `v0.12.0/results/bench_final-heretic.json` / `v0.12.0/results/quality_final-heretic-q.json` | heretic 的 12 请求基准与 20 题结果 |
 | `v0.12.0/results/bench_final-ab.json` | ab 的 12 请求基准 |
 | `v0.12.0/results/bench_heretic-nvfp4-ssd.json` | Swift NVFP4 在内存不足（2725 个专家落 SSD）时的基准 |
+| `v0.12.0/results/bench_ab-r2s16.json`、`quality_ab-r2s16-q.json`、`quality_extended_ab-r2s16-ext.json` | ab 有损定稿的基准与质量 |
+| `v0.12.0/results/bench_nv-r2s8.json`、`quality_nv-r2s8-q.json`、`quality_extended_nv-r2s8-ext.json` | Swift NVFP4 有损定稿的基准与质量 |
 | `v0.12.0/results/bench_A-pin11.json` / `v0.12.0/results/bench_A-pin11-ts5.json` | pin 修复与轻度有损对照 |
 | `v0.12.0/results/REPORT_B.md` / `v0.12.0/results/summary_B_T1-T7.json` | NVFP4 Swift 包的完整 7 轮对照 |

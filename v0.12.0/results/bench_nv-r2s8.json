@@ -1,0 +1,182 @@
+[
+ [
+  "short",
+  {
+   "in": 31,
+   "out": 136,
+   "wall": 2.37,
+   "tg_tok": 136,
+   "tg": 62.0,
+   "acc": 43,
+   "dl": 1.5,
+   "hit": 89.5,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "short",
+  {
+   "in": 37,
+   "out": 40,
+   "wall": 0.85,
+   "tg_tok": 40,
+   "tg": 58.1,
+   "acc": 50,
+   "dl": 2.2,
+   "hit": 79.0,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "short",
+  {
+   "in": 40,
+   "out": 400,
+   "wall": 3.26,
+   "tg_tok": 400,
+   "tg": 128.9,
+   "acc": 65,
+   "dl": 3.4,
+   "hit": 89.0,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "short",
+  {
+   "in": 35,
+   "out": 167,
+   "wall": 2.17,
+   "tg_tok": 167,
+   "tg": 83.6,
+   "acc": 45,
+   "dl": 1.8,
+   "hit": 89.7,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "long",
+  {
+   "in": 60,
+   "out": 600,
+   "wall": 7.45,
+   "tg_tok": 600,
+   "tg": 83.3,
+   "acc": 38,
+   "dl": 1.4,
+   "hit": 94.8,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "long",
+  {
+   "in": 45,
+   "out": 600,
+   "wall": 5.47,
+   "tg_tok": 600,
+   "tg": 114.6,
+   "acc": 60,
+   "dl": 2.4,
+   "hit": 92.1,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "short",
+  {
+   "in": 31,
+   "out": 153,
+   "wall": 2.1,
+   "tg_tok": 153,
+   "tg": 79.0,
+   "acc": 40,
+   "dl": 1.5,
+   "hit": 90.2,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "short",
+  {
+   "in": 37,
+   "out": 9,
+   "wall": 0.25,
+   "tg_tok": 9,
+   "tg": 104.4,
+   "acc": 100,
+   "dl": 3.0,
+   "hit": 56.4,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "short",
+  {
+   "in": 40,
+   "out": 400,
+   "wall": 3.26,
+   "tg_tok": 400,
+   "tg": 128.5,
+   "acc": 70,
+   "dl": 4.2,
+   "hit": 87.4,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "short",
+  {
+   "in": 35,
+   "out": 110,
+   "wall": 1.5,
+   "tg_tok": 110,
+   "tg": 81.8,
+   "acc": 38,
+   "dl": 1.5,
+   "hit": 91.2,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "long",
+  {
+   "in": 60,
+   "out": 600,
+   "wall": 7.21,
+   "tg_tok": 600,
+   "tg": 85.8,
+   "acc": 38,
+   "dl": 1.5,
+   "hit": 94.6,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ],
+ [
+  "long",
+  {
+   "in": 45,
+   "out": 600,
+   "wall": 5.18,
+   "tg_tok": 600,
+   "tg": 121.3,
+   "acc": 60,
+   "dl": 2.7,
+   "hit": 91.5,
+   "pcie": 0.0,
+   "ssd": null
+  }
+ ]
+]

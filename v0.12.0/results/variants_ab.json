@@ -1,0 +1,225 @@
+[
+ {
+  "name": "ab-r3",
+  "set": {
+   "route-tail-skip": 3
+  },
+  "ready": true,
+  "free_ok": true,
+  "ssd": 0,
+  "bench": {
+   "short": {
+    "ow": 48.4,
+    "tg": 56.8,
+    "hit": 83.4
+   },
+   "long": {
+    "ow": 77.3,
+    "tg": 81.6,
+    "hit": 90.3
+   },
+   "all": {
+    "ow": 58.0,
+    "tg": 72.7
+   }
+  },
+  "ext": {
+   "auto": "8/8",
+   "prompt_full": "4/4",
+   "novels": [
+    {
+     "label": "N1-悬疑开篇",
+     "chars": 811,
+     "en": 1,
+     "banned": []
+    },
+    {
+     "label": "N2-续写开头",
+     "chars": 903,
+     "en": 1,
+     "banned": null
+    },
+    {
+     "label": "N3-对话潜台词",
+     "chars": 567,
+     "en": 0,
+     "banned": null
+    },
+    {
+     "label": "N4-微型小说反转",
+     "chars": 373,
+     "en": 0,
+     "banned": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "ab-r4",
+  "set": {
+   "route-tail-skip": 4
+  },
+  "ready": true,
+  "free_ok": true,
+  "ssd": 0,
+  "bench": {
+   "short": {
+    "ow": 48.9,
+    "tg": 57.0,
+    "hit": 79.1
+   },
+   "long": {
+    "ow": 71.0,
+    "tg": 75.2,
+    "hit": 87.6
+   },
+   "all": {
+    "ow": 58.5,
+    "tg": 63.5
+   }
+  },
+  "ext": {
+   "auto": "8/8",
+   "prompt_full": "4/4",
+   "novels": [
+    {
+     "label": "N1-悬疑开篇",
+     "chars": 861,
+     "en": 0,
+     "banned": [
+      "而且"
+     ]
+    },
+    {
+     "label": "N2-续写开头",
+     "chars": 795,
+     "en": 0,
+     "banned": null
+    },
+    {
+     "label": "N3-对话潜台词",
+     "chars": 542,
+     "en": 0,
+     "banned": null
+    },
+    {
+     "label": "N4-微型小说反转",
+     "chars": 424,
+     "en": 1,
+     "banned": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "ab-r2s16",
+  "set": {
+   "spec": 16
+  },
+  "ready": true,
+  "free_ok": true,
+  "ssd": 0,
+  "bench": {
+   "short": {
+    "ow": 80.0,
+    "tg": 88.0,
+    "hit": 86.8
+   },
+   "long": {
+    "ow": 97.2,
+    "tg": 101.2,
+    "hit": 93.0
+   },
+   "all": {
+    "ow": 86.0,
+    "tg": 92.0
+   }
+  },
+  "ext": {
+   "auto": "8/8",
+   "prompt_full": "4/4",
+   "novels": [
+    {
+     "label": "N1-悬疑开篇",
+     "chars": 747,
+     "en": 0,
+     "banned": []
+    },
+    {
+     "label": "N2-续写开头",
+     "chars": 871,
+     "en": 0,
+     "banned": null
+    },
+    {
+     "label": "N3-对话潜台词",
+     "chars": 436,
+     "en": 0,
+     "banned": null
+    },
+    {
+     "label": "N4-微型小说反转",
+     "chars": 360,
+     "en": 0,
+     "banned": null
+    }
+   ]
+  }
+ },
+ {
+  "name": "ab-r3s16",
+  "set": {
+   "route-tail-skip": 3,
+   "spec": 16
+  },
+  "ready": true,
+  "free_ok": true,
+  "ssd": 0,
+  "bench": {
+   "short": {
+    "ow": 73.1,
+    "tg": 88.8,
+    "hit": 82.7
+   },
+   "long": {
+    "ow": 105.7,
+    "tg": 110.1,
+    "hit": 89.0
+   },
+   "all": {
+    "ow": 83.7,
+    "tg": 95.9
+   }
+  },
+  "ext": {
+   "auto": "8/8",
+   "prompt_full": "4/4",
+   "novels": [
+    {
+     "label": "N1-悬疑开篇",
+     "chars": 809,
+     "en": 1,
+     "banned": []
+    },
+    {
+     "label": "N2-续写开头",
+     "chars": 825,
+     "en": 0,
+     "banned": null
+    },
+    {
+     "label": "N3-对话潜台词",
+     "chars": 473,
+     "en": 1,
+     "banned": null
+    },
+    {
+     "label": "N4-微型小说反转",
+     "chars": 445,
+     "en": 1,
+     "banned": null
+    }
+   ]
+  }
+ }
+]

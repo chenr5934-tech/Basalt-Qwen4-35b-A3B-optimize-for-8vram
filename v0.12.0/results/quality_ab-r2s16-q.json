@@ -1,0 +1,202 @@
+[
+ {
+  "kind": "检索",
+  "label": "检索@2K",
+  "want": "周四",
+  "ok": true,
+  "in": 5004,
+  "sec": 2.4,
+  "ans": "周四",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@2K",
+  "want": "302",
+  "ok": true,
+  "in": 5005,
+  "sec": 2.5,
+  "ans": "**302**",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@2K",
+  "want": "A7391",
+  "ok": true,
+  "in": 5004,
+  "sec": 2.8,
+  "ans": "A7391",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@12K",
+  "want": "周四",
+  "ok": true,
+  "in": 33554,
+  "sec": 8.7,
+  "ans": "周四",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@12K",
+  "want": "302",
+  "ok": true,
+  "in": 33555,
+  "sec": 8.5,
+  "ans": "302",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@12K",
+  "want": "A7391",
+  "ok": true,
+  "in": 33554,
+  "sec": 8.6,
+  "ans": "A7391",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@60K",
+  "want": "周四",
+  "ok": true,
+  "in": 169954,
+  "sec": 53.7,
+  "ans": "周四",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@60K",
+  "want": "302",
+  "ok": true,
+  "in": 169955,
+  "sec": 50.6,
+  "ans": "302",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@60K",
+  "want": "A7391",
+  "ok": true,
+  "in": 169954,
+  "sec": 51.5,
+  "ans": "A7391",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "巴黎",
+  "ok": true,
+  "in": 34,
+  "sec": 0.7,
+  "ans": "巴黎",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "H2O",
+  "ok": false,
+  "in": 33,
+  "sec": 0.2,
+  "ans": "H₂O",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "12",
+  "ok": true,
+  "in": 31,
+  "sec": 0.3,
+  "ans": "12",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "水星",
+  "ok": false,
+  "in": 34,
+  "sec": 0.2,
+  "ans": "金星",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "111",
+  "ok": true,
+  "in": 39,
+  "sec": 0.3,
+  "ans": "111",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "book",
+  "ok": true,
+  "in": 37,
+  "sec": 0.2,
+  "ans": "book",
+  "err": ""
+ },
+ {
+  "kind": "代码",
+  "label": "代码-快排",
+  "want": "def",
+  "ok": true,
+  "in": 39,
+  "sec": 1.1,
+  "ans": "```python\ndef quick_sort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quick_sort(left) + middle + quick_sort(right)\n```",
+  "err": ""
+ },
+ {
+  "kind": "代码",
+  "label": "代码-正则",
+  "want": "1[3-9]",
+  "ok": true,
+  "in": 43,
+  "sec": 0.9,
+  "ans": "```python\nimport re\n\npattern = re.compile(r'^1[3-9]\\d{9}$')\n\ndef is_valid_phone(phone: str) -> bool:\n    return bool(pattern.match(phone))\n\n# 示例\nprint(is_valid_phone(\"13812345678\"))  # True\nprint(is_valid_phone(\"12345678901\"))  # False\n```",
+  "err": ""
+ },
+ {
+  "kind": "写作",
+  "label": "写作-800字",
+  "want": "摩尔",
+  "ok": true,
+  "in": 54,
+  "sec": 8.0,
+  "ans": "# 摩尔定律：半导体产业的\"心跳\"与它的黄昏\n\n1965年，仙妮特公司的联合创始人戈登·摩尔在《电子学》杂志上发表了一篇短文。他观察到一个令人不安的趋势：集成电路上可容纳的晶体管数量，大约每18到24个月就会翻一倍。这个被后人称为\"摩尔定律\"的经验性预测，在此后半个多世纪里，不仅没有失效，反而成为整个半导体产业的\"心跳\"——所有芯片设计、制造工艺、投资节奏都围绕它来编排。\n\n## 从预言到自我实现的预言\n\n摩尔最初的判断其实相当克制。他1965年的原文用的是\"每年翻一倍\"，到1975年才修正为\"每两年翻一倍\"。这并非严谨的物理定律，而更像是一种基于数据的归纳。然而，半导体产业展现出一种罕见的自我实现能力：当整个行业相信晶体管会持续缩小时，所有企业都拼命投入研发去实现它。英特尔、三星、台积电的每一次工艺迭代，背后都是对摩尔定律的信仰驱动。\n\n这种\"信仰驱动的创新\"带来了真实的物理进步。从90",
+  "err": ""
+ },
+ {
+  "kind": "遵循",
+  "label": "遵循-格式",
+  "want": "要点",
+  "ok": true,
+  "in": 41,
+  "sec": 1.2,
+  "ans": "要点：多核系统中，各处理器核心拥有私有缓存副本，需保证同一数据在所有副本中保持一致。\n要点：通过 MESI 等协议实现，核心写入共享数据时需通知其他核心失效或更新其缓存行。\n要点：若缺乏一致性机制，核心可能读到过期数据，",
+  "err": ""
+ },
+ {
+  "kind": "遵循",
+  "label": "遵循-计数",
+  "want": "1,2,3",
+  "ok": true,
+  "in": 42,
+  "sec": 0.4,
+  "ans": "1,2,3,4,5,6,7,8,9,10",
+  "err": ""
+ }
+]

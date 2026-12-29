@@ -1,0 +1,202 @@
+[
+ {
+  "kind": "检索",
+  "label": "检索@2K",
+  "want": "周四",
+  "ok": true,
+  "in": 5004,
+  "sec": 2.4,
+  "ans": "周四",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@2K",
+  "want": "302",
+  "ok": true,
+  "in": 5005,
+  "sec": 2.5,
+  "ans": "302",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@2K",
+  "want": "A7391",
+  "ok": true,
+  "in": 5004,
+  "sec": 2.7,
+  "ans": "A7391",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@12K",
+  "want": "周四",
+  "ok": true,
+  "in": 33554,
+  "sec": 8.6,
+  "ans": "周四。",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@12K",
+  "want": "302",
+  "ok": true,
+  "in": 33555,
+  "sec": 8.5,
+  "ans": "302",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@12K",
+  "want": "A7391",
+  "ok": true,
+  "in": 33554,
+  "sec": 8.6,
+  "ans": "A7391",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@60K",
+  "want": "周四",
+  "ok": true,
+  "in": 169954,
+  "sec": 53.1,
+  "ans": "周四。",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@60K",
+  "want": "302",
+  "ok": true,
+  "in": 169955,
+  "sec": 51.4,
+  "ans": "302",
+  "err": ""
+ },
+ {
+  "kind": "检索",
+  "label": "检索@60K",
+  "want": "A7391",
+  "ok": true,
+  "in": 169954,
+  "sec": 50.9,
+  "ans": "A7391",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "巴黎",
+  "ok": true,
+  "in": 34,
+  "sec": 0.8,
+  "ans": "巴黎",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "H2O",
+  "ok": false,
+  "in": 33,
+  "sec": 0.3,
+  "ans": "H₂O",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "12",
+  "ok": true,
+  "in": 31,
+  "sec": 0.2,
+  "ans": "12",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "水星",
+  "ok": false,
+  "in": 34,
+  "sec": 0.2,
+  "ans": "金星",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "111",
+  "ok": true,
+  "in": 39,
+  "sec": 0.3,
+  "ans": "111",
+  "err": ""
+ },
+ {
+  "kind": "短问答",
+  "label": "短问答",
+  "want": "book",
+  "ok": true,
+  "in": 37,
+  "sec": 0.2,
+  "ans": "book",
+  "err": ""
+ },
+ {
+  "kind": "代码",
+  "label": "代码-快排",
+  "want": "def",
+  "ok": true,
+  "in": 39,
+  "sec": 1.1,
+  "ans": "```python\ndef quicksort(arr):\n    if len(arr) <= 1:\n        return arr\n    pivot = arr[len(arr) // 2]\n    left = [x for x in arr if x < pivot]\n    middle = [x for x in arr if x == pivot]\n    right = [x for x in arr if x > pivot]\n    return quicksort(left) + middle + quicksort(right)\n```",
+  "err": ""
+ },
+ {
+  "kind": "代码",
+  "label": "代码-正则",
+  "want": "1[3-9]",
+  "ok": true,
+  "in": 43,
+  "sec": 0.9,
+  "ans": "```python\nimport re\n\npattern = re.compile(r'^1[3-9]\\d{9}$')\n\ndef is_mobile(number):\n    return bool(pattern.match(number))\n\n# 示例\nprint(is_mobile(\"13812345678\"))  # True\nprint(is_mobile(\"12345678901\"))  # False\n```",
+  "err": ""
+ },
+ {
+  "kind": "写作",
+  "label": "写作-800字",
+  "want": "摩尔",
+  "ok": true,
+  "in": 54,
+  "sec": 8.2,
+  "ans": "# 摩尔定律：芯片世界的\"魔法\"与它的终局\n\n1965年，仙童半导体的联合创始人戈登·摩尔坐在办公桌前，盯着当时刚问世的集成电路发呆。他发现一个令人不安的事实：一块芯片上的晶体管数量，每隔一年左右就会翻一倍。更让他兴奋的是，这个趋势不是物理极限的必然结果，而是工艺进步可以持续推动的。他把这个观察写成短文寄给《电子学》杂志，措辞克制，只说\"在可预见的未来，成本最低元件的复杂度将以每年翻倍的速度增长\"。\n\n这就是摩尔定律的诞生——它最初不是定律，而是预测，是工程师对产业节奏的一种直觉性概括。\n\n**为什么它如此重要？**\n\n半导体产业有一个残酷的逻辑：谁先把晶体管做得更小、更多、更快，谁就能在性能、功耗和价格三个维度同时碾压对手。摩尔定律给了整个行业一张清晰的路线图。英特尔据此制定了\"两年一代\"的产品节拍，台积电据此建设更精密的光刻工厂，苹果、三星据此在智能手机上塞进越来越强的处理器。整个消费",
+  "err": ""
+ },
+ {
+  "kind": "遵循",
+  "label": "遵循-格式",
+  "want": "要点",
+  "ok": true,
+  "in": 41,
+  "sec": 1.1,
+  "ans": "要点：缓存一致性指多核系统中各核心缓存副本的数据一致性保证机制。\n要点：常用协议如 MESI 通过状态标记（Modified、Exclusive、Shared、Invalid）协调各缓存行状态。\n要点：核心手段包括总线嗅探、目录式协议和缓存行锁定，确保写",
+  "err": ""
+ },
+ {
+  "kind": "遵循",
+  "label": "遵循-计数",
+  "want": "1,2,3",
+  "ok": true,
+  "in": 42,
+  "sec": 0.4,
+  "ans": "1,2,3,4,5,6,7,8,9,10",
+  "err": ""
+ }
+]
