@@ -4,9 +4,9 @@
 > 引擎：basalt v0.8.0 windows-x64 · 模型：`Swift-Qwen4-35B-A3B-Heretic-Basalt`（32.02 GiB，qwen4exp，40 层 × 256 专家，带 vision / dflash2 / mtp）
 > 目标：256K 上下文 + 视觉（`vision: dynamic`）+ 约 100 tok/s 解码 + 4k+ 预填 + 长程稳定 + 可回滚
 
-> 版本关系：V1（`BASALT-部署调优指令书.md`）与 V2（`BASALT-部署调优指令书V2.md`）是 **v0.7.2** 的部署/调优记录；**V3 对应 v0.8.0**。本文以 **Swift（Heretic）版**为例，记录把 basalt 从 v0.7.2 升级到 v0.8.0 并把 35B MoE 模型在 8 GB 显存笔记本上调到 100+ tok/s 的完整经验：定稿配置、每一项参数的依据、验证数据、失败清单，以及 DSH / Pi Agent / CC-Switch 的接入坑。基础部署（引擎/模型下载、目录结构）仍可沿用 V1；V3 的配套配置与原始结果在 [`v0.8.0-swift/`](v0.8.0-swift/)。
+> 版本关系：V1（`BASALT-部署调优指令书.md`）与 V2（`BASALT-部署调优指令书V2.md`）是 **v0.7.2** 的部署/调优记录；**V3 对应 v0.8.0**。V3 的定稿启用了三项有损开关（`route-tail-skip 2`、`route-prior 1.2`、`relaxed-drafting 0.3`）；需要不降智的方案请看 [V4](BASALT-部署调优指令书V4.md)（v0.12.0）。本文以 **Swift（Heretic）版**为例，记录把 basalt 从 v0.7.2 升级到 v0.8.0 并把 35B MoE 模型在 8 GB 显存笔记本上调到 100+ tok/s 的完整经验：定稿配置、每一项参数的依据、验证数据、失败清单，以及 DSH / Pi Agent / CC-Switch 的接入坑。基础部署（引擎/模型下载、目录结构）仍可沿用 V1；V3 的配套配置与原始结果在 [`v0.8.0-swift/`](v0.8.0-swift/)。
 
-> 说明：完整的 20 题回归、244K 检索、速度与预填曲线是在**同一套参数**的 `basalt_config.stage3-final.json`（abliterated 模型）上跑的；Swift/Heretic 版是同一参数集 + 独立 `expert-profile-save`，通过了 `config check`、文本+视觉冒烟与真实插画识别。本机三份模型配置（abliterated / uncensored / heretic）共用这套定稿参数。
+> 说明：完整的 20 题回归、244K 检索、速度与预填曲线是在**同一套参数**的 `basalt_config.stage3-final.json`（abliterated 模型）上跑的；Swift/Heretic 版是同一参数集 + 独立 `expert-profile-save`，通过了 `config check`、文本+视觉冒烟与真实插画识别。本机当时的模型配置（abliterated / heretic）共用这套定稿参数；uncensored 模型后来已删除。
 
 ---
 
@@ -116,7 +116,7 @@
 | `gpu` / `vram-reserve-mib` | 0 / 256 | 显存放给专家缓存，专家槽更多 |
 | `resident-experts` / `resident-budget-gib` | true / 17 | 显式常驻预算，见 §3.1 |
 | `expert-cache` / `ram-reserve-mib` / `checkpoint-pool-mib` | auto / 512 / 512 | 把 RAM 尽量让给专家，压到安全下限 |
-| `expert-profile` / `expert-profile-save` | 初始 profile / 每模型独立 save | profile 给初始专家布局；save 保存自适应学到的布局，三份配置各自独立（`-5070laptop` / `-uncensored` / `-heretic`） |
+| `expert-profile` / `expert-profile-save` | 初始 profile / 每模型独立 save | profile 给初始专家布局；save 保存自适应学到的布局，各配置各自独立（`-5070laptop` / `-heretic`） |
 | `ple-io` / `ple-row-cache` / `ple-inflight` | direct / 1048576 / 1024 | PLE 直读，行缓存 1M，inflight 1024 |
 | `drafter` / `spec` / `relaxed-drafting` | mtp / 20 / 0.3 | MTP 草稿器；spec 20 足够（引擎窗口上限为 8，给大无额外收益）；放宽草稿接受 |
 | `adapt-every` / `adapt-swaps` | 4 / 256 | 每 4 步做一次自适应换入；换入槽位上限 256 |
@@ -358,7 +358,7 @@ providers:
   - `spec=20`
   - `PCIe probe: 14.2+ GB/s`（本次 14.3–14.4）
   - resident RAM 模式正常、无专家落 SSD
-- 三份正式配置（abliterated / uncensored / heretic）各自使用独立 `expert-profile-save`，不要共用同一个 save 文件。
+- 各正式配置各自使用独立 `expert-profile-save`，不要共用同一个 save 文件。
 
 ### 9.2 环境波动与复测
 

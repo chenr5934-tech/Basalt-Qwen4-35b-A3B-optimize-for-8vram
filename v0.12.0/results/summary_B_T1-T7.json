@@ -1,0 +1,285 @@
+{
+ "baseline_A_given": {
+  "note": "任务书既有基线，模型 A，v0.12.0，kv nvfp4，256K，mtp，spec 8，无有损项，0 SSD",
+  "short_out_wall_med": 59.1,
+  "long_out_wall_med": 72.3,
+  "all_out_wall_med": 69.7,
+  "long_tg_med": 76.3,
+  "long_hit_med": 84.8,
+  "acc": "约 55–68",
+  "raw": "任务书 §11（未重跑）"
+ },
+ "T1": {
+  "short": {
+   "out_wall_med": 37.9,
+   "tg_med": 42.5,
+   "tg_max": 57.2,
+   "hit_med": 69.5,
+   "acc_med": 53.0
+  },
+  "long": {
+   "out_wall_med": 51.2,
+   "tg_med": 53.8,
+   "tg_max": 66.9,
+   "hit_med": 77.8,
+   "acc_med": 52.5
+  },
+  "all": {
+   "out_wall_med": 41.6,
+   "out_wall_mean": 41.2,
+   "tg_med": 44.9
+  },
+  "startup": {
+   "ssd_warnings": [],
+   "kv_line": "kv       0.1/2.0GiB cuda0 elastic slots=1 ceiling=262144",
+   "placed": [
+    "placed   cuda0 5.9GiB 2.5s",
+    "placed   ram 14.2GiB 7.1s"
+   ],
+   "loaded": "loaded   20.1GiB 19.8s  cuda0=5.9GiB ram=14.2GiB",
+   "warnings": [
+    "warning: --resident-budget-gib 17.00: limiting the pinned arena to 15.45 GiB to leave the RAM floor free; the RAM copy target fits"
+   ],
+   "vision_warn": [],
+   "verify_window": "8"
+  },
+  "desc": "B@256K：kv nvfp4, mtp, spec 8, adapt-every 4, adapt-swaps 256, ple 1M",
+  "cfg": "D:\\basalt\\archive\\misc\\v012-test-20261229\\cfg-B-T1.json",
+  "bench": "D:\\basalt\\archive\\misc\\v012-test-20261229\\bench_B-T1.json",
+  "log": "D:\\basalt\\archive\\misc\\v012-test-20261229\\serve-B-T1.log"
+ },
+ "T2": {
+  "short": {
+   "out_wall_med": 44.6,
+   "tg_med": 51.0,
+   "tg_max": 68.4,
+   "hit_med": 70.0,
+   "acc_med": 58.5
+  },
+  "long": {
+   "out_wall_med": 55.4,
+   "tg_med": 58.3,
+   "tg_max": 70.1,
+   "hit_med": 76.6,
+   "acc_med": 52.5
+  },
+  "all": {
+   "out_wall_med": 49.3,
+   "out_wall_mean": 47.8,
+   "tg_med": 52.1
+  },
+  "startup": {
+   "ssd_warnings": [],
+   "kv_line": "kv       0.2/1.0GiB cuda0 elastic slots=1 ceiling=65536",
+   "placed": [
+    "placed   cuda0 5.8GiB 2.3s",
+    "placed   ram 15.2GiB 6.9s"
+   ],
+   "loaded": "loaded   21.1GiB 16.0s  cuda0=5.8GiB ram=15.3GiB",
+   "warnings": [
+    "warning: --resident-budget-gib 17.00: limiting the pinned arena to 16.47 GiB to leave the RAM floor free; the RAM copy target fits"
+   ],
+   "vision_warn": [],
+   "verify_window": "8"
+  },
+  "desc": "B@64K：kv int8, mtp, spec 8, adapt-every 4, adapt-swaps 256, ple 1M",
+  "cfg": "D:\\basalt\\archive\\misc\\v012-test-20261229\\cfg-B-T2.json",
+  "bench": "D:\\basalt\\archive\\misc\\v012-test-20261229\\bench_B-T2.json",
+  "log": "D:\\basalt\\archive\\misc\\v012-test-20261229\\serve-B-T2.log"
+ },
+ "T3": {
+  "short": {
+   "out_wall_med": 40.4,
+   "tg_med": 44.8,
+   "tg_max": 79.1,
+   "hit_med": 68.2,
+   "acc_med": 47.0
+  },
+  "long": {
+   "out_wall_med": 57.8,
+   "tg_med": 60.6,
+   "tg_max": 73.9,
+   "hit_med": 77.9,
+   "acc_med": 46.5
+  },
+  "all": {
+   "out_wall_med": 45.2,
+   "out_wall_mean": 47.8,
+   "tg_med": 48.3
+  },
+  "startup": {
+   "ssd_warnings": [],
+   "kv_line": "kv       0.1/0.8GiB cuda0 elastic slots=1 ceiling=65536",
+   "placed": [
+    "placed   cuda0 5.6GiB 2.3s",
+    "placed   ram 15.1GiB 6.9s"
+   ],
+   "loaded": "loaded   20.7GiB 16.4s  cuda0=5.6GiB ram=15.1GiB",
+   "warnings": [
+    "warning: --resident-budget-gib 17.00: limiting the pinned arena to 16.33 GiB to leave the RAM floor free; the RAM copy target fits"
+   ],
+   "vision_warn": [],
+   "verify_window": "8"
+  },
+  "desc": "T2 + drafter dflash2",
+  "cfg": "D:\\basalt\\archive\\misc\\v012-test-20261229\\cfg-B-T3.json",
+  "bench": "D:\\basalt\\archive\\misc\\v012-test-20261229\\bench_B-T3.json",
+  "log": "D:\\basalt\\archive\\misc\\v012-test-20261229\\serve-B-T3.log"
+ },
+ "T4": {
+  "short": {
+   "out_wall_med": 39.2,
+   "tg_med": 43.5,
+   "tg_max": 67.4,
+   "hit_med": 70.3,
+   "acc_med": 59.0
+  },
+  "long": {
+   "out_wall_med": 59.3,
+   "tg_med": 63.0,
+   "tg_max": 74.1,
+   "hit_med": 77.8,
+   "acc_med": 55.5
+  },
+  "all": {
+   "out_wall_med": 49.8,
+   "out_wall_mean": 48.7,
+   "tg_med": 54.9
+  },
+  "startup": {
+   "ssd_warnings": [],
+   "kv_line": "kv       0.2/1.0GiB cuda0 elastic slots=1 ceiling=65536",
+   "placed": [
+    "placed   cuda0 5.8GiB 2.3s",
+    "placed   ram 15.6GiB 6.9s"
+   ],
+   "loaded": "loaded   21.5GiB 16.6s  cuda0=5.9GiB ram=15.6GiB",
+   "warnings": [
+    "warning: --resident-budget-gib 17.00: limiting the pinned arena to 16.85 GiB to leave the RAM floor free; the RAM copy target fits"
+   ],
+   "vision_warn": [],
+   "verify_window": "6"
+  },
+  "desc": "T2 + spec 4",
+  "cfg": "D:\\basalt\\archive\\misc\\v012-test-20261229\\cfg-B-T4.json",
+  "bench": "D:\\basalt\\archive\\misc\\v012-test-20261229\\bench_B-T4.json",
+  "log": "D:\\basalt\\archive\\misc\\v012-test-20261229\\serve-B-T4.log"
+ },
+ "T5": {
+  "short": {
+   "out_wall_med": 43.9,
+   "tg_med": 49.2,
+   "tg_max": 76.1,
+   "hit_med": 70.4,
+   "acc_med": 57.0
+  },
+  "long": {
+   "out_wall_med": 58.5,
+   "tg_med": 61.5,
+   "tg_max": 70.9,
+   "hit_med": 77.7,
+   "acc_med": 50.0
+  },
+  "all": {
+   "out_wall_med": 49.3,
+   "out_wall_mean": 50.2,
+   "tg_med": 53.8
+  },
+  "startup": {
+   "ssd_warnings": [],
+   "kv_line": "kv       0.2/1.0GiB cuda0 elastic slots=1 ceiling=65536",
+   "placed": [
+    "placed   cuda0 5.8GiB 2.4s",
+    "placed   ram 15.7GiB 6.9s"
+   ],
+   "loaded": "loaded   21.5GiB 15.9s  cuda0=5.8GiB ram=15.7GiB",
+   "warnings": [
+    "warning: --resident-budget-gib 17.00: limiting the pinned arena to 15.85 GiB to leave the RAM floor free; the RAM copy target fits"
+   ],
+   "vision_warn": [],
+   "verify_window": "8"
+  },
+  "desc": "T2 + adapt-every 1 / adapt-swaps 96",
+  "cfg": "D:\\basalt\\archive\\misc\\v012-test-20261229\\cfg-B-T5.json",
+  "bench": "D:\\basalt\\archive\\misc\\v012-test-20261229\\bench_B-T5.json",
+  "log": "D:\\basalt\\archive\\misc\\v012-test-20261229\\serve-B-T5.log"
+ },
+ "T6": {
+  "short": {
+   "out_wall_med": 41.1,
+   "tg_med": 46.3,
+   "tg_max": 69.8,
+   "hit_med": 69.7,
+   "acc_med": 56.0
+  },
+  "long": {
+   "out_wall_med": 58.8,
+   "tg_med": 62.0,
+   "tg_max": 70.7,
+   "hit_med": 77.2,
+   "acc_med": 53.0
+  },
+  "all": {
+   "out_wall_med": 47.9,
+   "out_wall_mean": 47.9,
+   "tg_med": 51.8
+  },
+  "startup": {
+   "ssd_warnings": [],
+   "kv_line": "kv       0.2/1.0GiB cuda0 elastic slots=1 ceiling=65536",
+   "placed": [
+    "placed   cuda0 5.8GiB 2.3s",
+    "placed   ram 14.6GiB 6.8s"
+   ],
+   "loaded": "loaded   20.4GiB 16.5s  cuda0=5.8GiB ram=14.6GiB",
+   "warnings": [
+    "warning: --resident-budget-gib 17.00: limiting the pinned arena to 15.78 GiB to leave the RAM floor free; the RAM copy target fits"
+   ],
+   "vision_warn": [],
+   "verify_window": "8"
+  },
+  "desc": "T2 + ple-row-cache 4M",
+  "cfg": "D:\\basalt\\archive\\misc\\v012-test-20261229\\cfg-B-T6.json",
+  "bench": "D:\\basalt\\archive\\misc\\v012-test-20261229\\bench_B-T6.json",
+  "log": "D:\\basalt\\archive\\misc\\v012-test-20261229\\serve-B-T6.log"
+ },
+ "T7": {
+  "short": {
+   "out_wall_med": 40.6,
+   "tg_med": 46.8,
+   "tg_max": 68.5,
+   "hit_med": 70.3,
+   "acc_med": 64.0
+  },
+  "long": {
+   "out_wall_med": 57.4,
+   "tg_med": 60.8,
+   "tg_max": 70.2,
+   "hit_med": 78.1,
+   "acc_med": 54.0
+  },
+  "all": {
+   "out_wall_med": 51.7,
+   "out_wall_mean": 47.5,
+   "tg_med": 56.7
+  },
+  "startup": {
+   "ssd_warnings": [],
+   "kv_line": "kv       0.1/2.0GiB cuda0 elastic slots=1 ceiling=262144",
+   "placed": [
+    "placed   cuda0 5.9GiB 2.3s",
+    "placed   ram 14.6GiB 6.9s"
+   ],
+   "loaded": "loaded   20.5GiB 17.1s  cuda0=5.9GiB ram=14.6GiB",
+   "warnings": [
+    "warning: --resident-budget-gib 17.00: limiting the pinned arena to 15.87 GiB to leave the RAM floor free; the RAM copy target fits"
+   ],
+   "vision_warn": [],
+   "verify_window": "6"
+  },
+  "desc": "T1 + spec 4（256K 补测）",
+  "cfg": "D:\\basalt\\archive\\misc\\v012-test-20261229\\cfg-B-T7.json",
+  "bench": "D:\\basalt\\archive\\misc\\v012-test-20261229\\bench_B-T7.json",
+  "log": "D:\\basalt\\archive\\misc\\v012-test-20261229\\serve-B-T7.log"
+ }
+}
